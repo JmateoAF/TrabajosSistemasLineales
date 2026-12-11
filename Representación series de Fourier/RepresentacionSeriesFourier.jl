@@ -7,8 +7,67 @@ using InteractiveUtils
 # ╔═╡ d39146ae-f508-11f1-9cea-f97f06ecce6d
 using Plots, SymPy, PlutoUI
 
-# ╔═╡ ab4ca7f1-6c2d-45e2-9c50-68bea54b7167
+# ╔═╡ 87e9c591-8505-44e3-bd27-698ed13b563b
+k = symbols("k", Integer = true)
 
+# ╔═╡ ab4ca7f1-6c2d-45e2-9c50-68bea54b7167
+t = symbols("t", real = true)
+
+# ╔═╡ 99cc769b-6804-4d5e-9363-423c0243270b
+plotly()
+
+# ╔═╡ 11ebb592-ff78-4f6d-b159-184f978b4c42
+#####################################################################################
+
+# ╔═╡ 5af890c0-4163-480f-94f4-42c9c0e36375
+function xSym(t)
+	if -2 < t < -1
+		-t
+	elseif -1 < t < 1
+		1
+	elseif 1 < t < 2
+		t
+	elseif 2 < t < 3
+		0
+	else
+		0
+	end
+end
+
+# ╔═╡ 731230c1-a38d-44a3-afd1-ccc88a58e31e
+t1 = range(-2, 3, 100)
+
+# ╔═╡ a2fc5e04-5d0a-40f9-9547-4e9d4cb6d210
+plot(t1, xSym.(t1))
+
+# ╔═╡ 43e3306d-96be-4213-9e8a-13032434eae0
+T = Sym(5)
+
+# ╔═╡ d020224d-1f89-4bdb-bc69-62ff99537624
+w0Sym = 2PI/T
+
+# ╔═╡ b0ea1aea-7117-4090-8fdc-198d93166bf1
+w0 = lambdify(w0Sym)
+
+# ╔═╡ 344eb7c8-fc05-4f6f-b69f-6c131e5b89af
+#####################################################################################
+
+# ╔═╡ 62a8fe21-b0fa-4644-bf6b-3a248d982f43
+akSym = 1/T * (integrate(-t * exp(-im*k*w0Sym*t), (t, -2, -1)) + integrate(exp(-im*k*w0Sym*t), (t, -1, 1)) + integrate(t * exp(-im*k*w0Sym*t), (t, 1, 2))) |> simplify
+
+# ╔═╡ 2f2e220e-1726-4468-8e32-016580bcff43
+ak = lambdify(akSym)
+
+# ╔═╡ d33b93ca-b694-4f8d-ab03-81e61808a886
+function x(t, k)
+	return sum([ak(i) * exp(im * i * w0(i) * t) for i in -k:k])
+end
+
+# ╔═╡ 24ff473f-feff-4824-baeb-5b550f8da436
+t2 = range(-3.5, 3.5, 100)
+
+# ╔═╡ f8972534-7d5e-436b-9661-c84ba5bc3e70
+plot(t2, real.(x.(t2, 100)))
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -1334,6 +1393,21 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╠═d39146ae-f508-11f1-9cea-f97f06ecce6d
+# ╠═87e9c591-8505-44e3-bd27-698ed13b563b
 # ╠═ab4ca7f1-6c2d-45e2-9c50-68bea54b7167
+# ╠═99cc769b-6804-4d5e-9363-423c0243270b
+# ╠═11ebb592-ff78-4f6d-b159-184f978b4c42
+# ╠═5af890c0-4163-480f-94f4-42c9c0e36375
+# ╠═731230c1-a38d-44a3-afd1-ccc88a58e31e
+# ╠═a2fc5e04-5d0a-40f9-9547-4e9d4cb6d210
+# ╠═43e3306d-96be-4213-9e8a-13032434eae0
+# ╠═d020224d-1f89-4bdb-bc69-62ff99537624
+# ╠═b0ea1aea-7117-4090-8fdc-198d93166bf1
+# ╠═344eb7c8-fc05-4f6f-b69f-6c131e5b89af
+# ╠═62a8fe21-b0fa-4644-bf6b-3a248d982f43
+# ╠═2f2e220e-1726-4468-8e32-016580bcff43
+# ╠═d33b93ca-b694-4f8d-ab03-81e61808a886
+# ╠═24ff473f-feff-4824-baeb-5b550f8da436
+# ╠═f8972534-7d5e-436b-9661-c84ba5bc3e70
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
